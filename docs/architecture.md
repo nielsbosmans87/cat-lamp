@@ -19,6 +19,8 @@ Fixed requirements: 250 mm high (was 200 mm in round 1), fits in a Ø160 mm cyli
 | `cad/cat_shade.py` | Parametric 3D model of concept 1C: builds, checks and exports both parts |
 | `cad/out/` | Print files: `cat_shade_body`, `cat_shade_head` and `cat_shade_adapter` (.stl and .3mf), `pattern.svg` |
 | `cad/render_lit.py` | Realistic lit renders (Blender Cycles) of the cat on the lamp base |
+| `cad/thermal.py` | Heat check (PLA/PETG, LED/CFL): writes `cad/out/thermal_report.md` |
+| `cad/heatmap.py` | Colours the model by temperature for heat-map renders |
 | `cad/renders/` | Review renders (`*.png`) and lit renders (`lit_*.png`) of the current model |
 | `.agents/` | Shared agent kit (git submodule, refaqt/refaqt-agents) |
 | `docs/` | Log, decisions, mistakes |
