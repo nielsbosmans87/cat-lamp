@@ -67,6 +67,7 @@ N_RING = 192         # points per cross-section
 DZ = 0.5             # loft step
 TENT = 1.6           # opening tops: dz/du of the pointed top (>= 1.28 keeps 45 degrees on the real surface)
 SEED = 57
+VENT_L, VENT_W = 56.0, 15.0   # ridge vent between the ears (round 7: 3x larger, was 56 x 5)
 BULB_D, BULB_L = 45.0, 70.0   # E14 bulb envelope (glass, without the screw base)
 BULB_GAP = 8.0       # glass starts this far above the ring top
 EGG_D, EGG_H = 105.0, 120.0   # ceramic lamp base, estimated from the owner's photo
@@ -527,7 +528,7 @@ def build():
     emb = (emb + (wedge(lead_area) ^ loft(-0.01, 0.0, Z_TOP))) - inner - (ear(1, True) + ear(-1, True))
     shell += emb
     # ridge vent between the ears
-    shell -= Manifold.cube([56, 5, 20], True).translate([0, 0, Z_TOP])
+    shell -= Manifold.cube([VENT_L, VENT_W, 20], True).translate([0, 0, Z_TOP])
     body = shell.trim_by_plane([0, 0, -1], -NECK)
     head = shell.trim_by_plane([0, 0, 1], NECK)
     bowl = ring_and_bowl() ^ loft(0.4, 0.0, NECK)

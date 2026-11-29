@@ -186,10 +186,11 @@ def openings():
         cr, sr = math.cos(rot), math.sin(rot)
         wins.append(Polygon([(x * cr - y * sr, x * sr + y * cr) for x, y in p.exterior.coords]))
     a_in = unary_union(wins).intersection(wall).area / 1e6
-    # vent: 56 x 5 mm slot through the ridge, limited by the roof's inside width there
-    zz = cs.Z_TOP - 2.0
-    xr = cs.extents(zz, cs.SKIN)[0]
-    a_out = min(56.0, 2 * xr) * 5.0 / 1e6
+    # vent: VENT_L x VENT_W slot through the ridge; open area where the slot meets the inside of the head
+    from shapely.geometry import box as sbox
+    z_slot = cs.Z_TOP - 10.0
+    cavity = Polygon(cs.ring_pts(z_slot, cs.wall_d(z_slot)))
+    a_out = sbox(-cs.VENT_L / 2, -cs.VENT_W / 2, cs.VENT_L / 2, cs.VENT_W / 2).intersection(cavity).area / 1e6
     return a_in, a_out
 
 

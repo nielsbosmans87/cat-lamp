@@ -9,25 +9,25 @@ Ring/bowl temperature assumes the socket runs 15 degC below the bulb base (main 
 
 | Bulb | Material | Room | Hottest shell (where) | Shell | Ring/bowl | Ring | Air rise |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| LED 5 W | PLA | 25 degC | 41 degC (head roof) | OK | 45 degC | marginal | +15 K |
-| LED 5 W | PLA | 30 degC | 46 degC (head roof) | marginal | 45 degC | marginal | +15 K |
-| LED 5 W | PETG | 25 degC | 40 degC (head roof) | OK | 45 degC | OK | +14 K |
-| LED 5 W | PETG | 30 degC | 46 degC (head roof) | OK | 45 degC | OK | +15 K |
-| CFL 7 W | PLA | 25 degC | 44 degC (head roof) | OK | 55 degC | NOT SAFE | +18 K |
-| CFL 7 W | PLA | 30 degC | 49 degC (head roof) | marginal | 55 degC | NOT SAFE | +18 K |
-| CFL 7 W | PETG | 25 degC | 43 degC (head roof) | OK | 55 degC | marginal | +18 K |
-| CFL 7 W | PETG | 30 degC | 49 degC (head roof) | OK | 55 degC | marginal | +18 K |
-| CFL 11 W | PLA | 25 degC | 54 degC (head roof) | marginal | 65 degC | NOT SAFE | +29 K |
-| CFL 11 W | PLA | 30 degC | 59 degC (head roof) | NOT SAFE | 65 degC | NOT SAFE | +29 K |
-| CFL 11 W | PETG | 25 degC | 53 degC (head roof) | OK | 65 degC | NOT SAFE | +28 K |
-| CFL 11 W | PETG | 30 degC | 58 degC (head roof) | OK | 65 degC | NOT SAFE | +29 K |
-| CFL 15 W | PLA | 25 degC | 63 degC (head roof) | NOT SAFE | 75 degC | NOT SAFE | +39 K |
-| CFL 15 W | PLA | 30 degC | 68 degC (head roof) | NOT SAFE | 75 degC | NOT SAFE | +40 K |
-| CFL 15 W | PETG | 25 degC | 62 degC (head roof) | marginal | 75 degC | NOT SAFE | +39 K |
-| CFL 15 W | PETG | 30 degC | 66 degC (head roof) | marginal | 75 degC | NOT SAFE | +39 K |
-| Incandescent 25 W (reference only) | PLA | 25 degC | 85 degC (head roof) | NOT SAFE | 95 degC | NOT SAFE | +66 K |
-| Incandescent 25 W (reference only) | PLA | 30 degC | 90 degC (head roof) | NOT SAFE | 95 degC | NOT SAFE | +66 K |
-| Incandescent 25 W (reference only) | PETG | 25 degC | 83 degC (head roof) | NOT SAFE | 95 degC | NOT SAFE | +65 K |
-| Incandescent 25 W (reference only) | PETG | 30 degC | 87 degC (head roof) | NOT SAFE | 95 degC | NOT SAFE | +65 K |
+| LED 5 W | PLA | 25 degC | 37 degC (head roof) | OK | 45 degC | marginal | +11 K |
+| LED 5 W | PLA | 30 degC | 42 degC (head roof) | OK | 45 degC | marginal | +11 K |
+| LED 5 W | PETG | 25 degC | 36 degC (head roof) | OK | 45 degC | OK | +10 K |
+| LED 5 W | PETG | 30 degC | 42 degC (head roof) | OK | 45 degC | OK | +11 K |
+| CFL 7 W | PLA | 25 degC | 40 degC (beside the bulb) | OK | 55 degC | NOT SAFE | +13 K |
+| CFL 7 W | PLA | 30 degC | 45 degC (beside the bulb) | OK | 55 degC | NOT SAFE | +13 K |
+| CFL 7 W | PETG | 25 degC | 39 degC (beside the bulb) | OK | 55 degC | marginal | +13 K |
+| CFL 7 W | PETG | 30 degC | 44 degC (beside the bulb) | OK | 55 degC | marginal | +13 K |
+| CFL 11 W | PLA | 25 degC | 46 degC (beside the bulb) | marginal | 65 degC | NOT SAFE | +20 K |
+| CFL 11 W | PLA | 30 degC | 51 degC (head roof) | marginal | 65 degC | NOT SAFE | +20 K |
+| CFL 11 W | PETG | 25 degC | 45 degC (head roof) | OK | 65 degC | NOT SAFE | +19 K |
+| CFL 11 W | PETG | 30 degC | 50 degC (head roof) | OK | 65 degC | NOT SAFE | +20 K |
+| CFL 15 W | PLA | 25 degC | 52 degC (head roof) | marginal | 75 degC | NOT SAFE | +26 K |
+| CFL 15 W | PLA | 30 degC | 57 degC (head roof) | NOT SAFE | 75 degC | NOT SAFE | +26 K |
+| CFL 15 W | PETG | 25 degC | 51 degC (head roof) | OK | 75 degC | NOT SAFE | +26 K |
+| CFL 15 W | PETG | 30 degC | 56 degC (head roof) | OK | 75 degC | NOT SAFE | +26 K |
+| Incandescent 25 W (reference only) | PLA | 25 degC | 72 degC (beside the bulb) | NOT SAFE | 95 degC | NOT SAFE | +42 K |
+| Incandescent 25 W (reference only) | PLA | 30 degC | 75 degC (beside the bulb) | NOT SAFE | 95 degC | NOT SAFE | +42 K |
+| Incandescent 25 W (reference only) | PETG | 25 degC | 69 degC (beside the bulb) | NOT SAFE | 95 degC | NOT SAFE | +42 K |
+| Incandescent 25 W (reference only) | PETG | 30 degC | 72 degC (beside the bulb) | NOT SAFE | 95 degC | NOT SAFE | +42 K |
 
 Energy balance (heat out / bulb power): 0.990 to 0.995.
