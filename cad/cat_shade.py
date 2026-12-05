@@ -486,10 +486,19 @@ def adapter():
 
 
 def lip_and_support():
-    """Lip on the body that locates the head, carried by a 45-degree ledge on the inside."""
-    a = WALL + LIP_GAP
-    b = WALL + LIP_GAP + LIP_T
-    lip = loft(a - 0.01, NECK - 0.2, NECK + LIP_H) - loft(b, NECK - 1, NECK + LIP_H + 1)
+    """Lip on the body that locates the head, carried by a 45-degree ledge on the inside.
+    The lip is a straight vertical wall cut from the head's inside outline at its rim (z = NECK),
+    LIP_GAP smaller all round, so it is never wider than the head's smallest opening: the head
+    slides straight down onto it. A 1 mm 45-degree bevel on the outer top edge guides the head."""
+    head_rim = CrossSection([ring_pts(NECK, WALL)], m3.FillRule.EvenOdd)
+    outer = head_rim.offset(-LIP_GAP, m3.JoinType.Round)
+    inner = head_rim.offset(-(LIP_GAP + LIP_T), m3.JoinType.Round)
+    z0, z1, bevel = NECK - 0.2, NECK + LIP_H, 1.0
+    straight = Manifold.extrude(outer, z1 - bevel - z0).translate([0, 0, z0])
+    top = Manifold.batch_hull([Manifold.extrude(outer, 0.01).translate([0, 0, z1 - bevel - 0.01]),
+                               Manifold.extrude(outer.offset(-bevel, m3.JoinType.Round), 0.01).translate([0, 0, z1 - 0.01])])
+    lip = (straight + top) - Manifold.extrude(inner, LIP_H + 4).translate([0, 0, z0 - 2])
+    b = WALL + LIP_GAP + LIP_T + 0.3   # ledge reaches a little past the lip's inner face
     z_s = NECK - 6.0
 
     def d_in(z):
@@ -631,6 +640,10 @@ def main():
     print(f"adapter: shoulder at z {adapter_z0():.1f}, overlap with body {fit:.3f} mm3 (must be 0), "
           f"stack at the hole {RING_Z - adapter_z0():.1f} mm")
     adp_flat = adp.translate([0, 0, -adapter_z0()])
+    # assembly: slide the head straight down onto the body; it must never overlap on the way
+    slide = [(dz, (head.translate([0, 0, dz]) ^ body).volume()) for dz in np.arange(12.0, -0.01, -0.5)]
+    worst = max(v for _, v in slide)
+    print(f"assembly: head slides down onto the body from +12 mm, worst overlap {worst:.4f} mm3 (must be 0)")
     for name, man in (("body", body), ("head", head), ("adapter", adp_flat)):
         man, tm = export_clean(man, OUT / f"cat_shade_{name}.stl")
         _, uses = np.unique(tm.edges_sorted, axis=0, return_counts=True)

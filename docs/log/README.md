@@ -13,3 +13,4 @@ Write entries in B2 English. Follow `.agents/rules/communication.md`.
 | 2026-11-22 | [Round 6: ring at 120 mm, even glow](2026-11-22_round-6-ring-120.md) | 3D design, mechanical | 5 |
 | 2026-11-29 | [Heat check: PLA/PETG with LED and CFL](2026-11-29_heat-check.md) | mechanical, product safety | 4 |
 | 2026-11-29 | [Round 7: vent 3x larger](2026-11-29_round-7-vent.md) | mechanical, product safety | 4 |
+| 2026-12-05 | [Head/body joint fixed](2026-12-05_joint-fix.md) | mechanical | 2 |
