@@ -93,8 +93,8 @@ def joint_detail():
     ax.set_ylim(ls.Z_SEAT - 10, ls.CYL_H + 1.5)
     ax.set_title("Through a spoke (8 of these): side view", fontsize=10)
     dim(ax, (ls.R_IN_PLAIN, ls.Z_SEAT - 8), (ls.R_O, ls.Z_SEAT - 8), "1.6 wall", fs=8, text_off=(0, -0.8))
-    ax.text(ls.R_O - 13.5, ls.CYL_H - 0.5, "Lug with a slot on the cylinder.\nThe fin on the spoke end slides in;\n"
-            "the lug rests on the spoke end.", fontsize=7.5, va="top")
+    ax.text(0.5, -0.02, "Lug with a blind pocket, closed toward the bulb.\nThe fin slides in from below; the lug rests on the spoke end.",
+            transform=ax.transAxes, fontsize=8, ha="center", va="top")
     # view from the axis outward, cut at r = 65: shows pad chamfer and slot
     ax = axs[1]
     rcut = 65.0
@@ -107,7 +107,8 @@ def joint_detail():
     ax.set_title("Same joint, seen from the bulb (cut at r 65)", fontsize=10)
     dim(ax, (-ls.PAD_W / 2, ls.Z_SEAT - 7), (ls.PAD_W / 2, ls.Z_SEAT - 7), "6 pad", fs=8)
     dim(ax, (-ls.SPOKE_W / 2, ls.Z_SEAT - 9), (ls.SPOKE_W / 2, ls.Z_SEAT - 9), "2.4", fs=8)
-    ax.text(-7.6, ls.CYL_H - 0.5, "The spoke end widens at 45°,\nso it prints without support.", fontsize=7.5, va="top")
+    ax.text(0.5, -0.02, "Pocket roof: 45° gable, so it prints without support.\nThe spoke end widens at 45° for the same reason.",
+            transform=ax.transAxes, fontsize=8, ha="center", va="top")
     for a in axs:
         a.set_aspect("equal")
         a.axis("off")

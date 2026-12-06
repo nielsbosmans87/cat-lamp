@@ -59,13 +59,15 @@ R_END = 66.5          # outer corner of the spoke end: clears a 3.0 mm picture w
 DEPTH_ROOT, DEPTH_END = 12.0, 8.0   # blade depth (vertical) at the ring and at the end
 FIN_W, FIN_R0, FIN_R1, FIN_H = 2.0, 64.3, 66.3, 3.0   # locating fin on each spoke end
 PAD_W = 6.0           # spoke end widens to this (45-degree chamfer below), the lug rests on it
-PLAY = 0.3            # play between fin and slot
+PLAY = 0.3            # play between fin and pocket, every side
+POCKET_GAP = 0.5      # free space above the fin top
+LEAD_IN = 0.5         # chamfer at the pocket mouth and on the fin top
 ADAPTER_OD = 40.0
 ADAPTER_T = 2.0       # flat washer: flat top and flat bottom
 
 # ---- Lugs on the cylinder (top rim) ------------------------------------------------------------
 LUG_W = 10.0          # tangential width
-LUG_RI = 63.0         # inner face
+LUG_RI = 61.0         # inner face (about 3 mm wall on the bulb side of the pocket)
 
 # ---- Lamp (from the owner's photo with a ruler, 2026-12-06: about +-10 mm) -------------------
 BULB_D, BULB_L, BULB_GAP = 45.0, 70.0, 8.0   # E14 bulb envelope, glass starts BULB_GAP above the ring top
@@ -146,14 +148,29 @@ def tube_mesh(t_fn=wall_thickness, n_theta=N_THETA, dz=DZ):
     return man
 
 
+def hull_box(pts, phi_deg):
+    """Convex hull of local points (x = radial, y = tangential, z), turned to angle phi."""
+    return Manifold.hull_points([list(map(float, q)) for q in pts]).rotate([0, 0, phi_deg])
+
+
+def rect(r0, r1, hw, z):
+    return [(r0, -hw, z), (r1, -hw, z), (r1, hw, z), (r0, hw, z)]
+
+
 def lug(phi_deg):
-    """Small block on the inside of the top rim, with a slot (open downward and inward) for a spoke fin."""
+    """Small block on the inside of the top rim, with a blind pocket for a spoke fin. The pocket is open
+    only at the bottom. Its roof is a 45-degree gable, so it prints without support (cylinder upside down);
+    its mouth has a 0.5 mm lead-in chamfer."""
     r_w = R_O - 0.3
     block = radial_prism([(LUG_RI, Z_SEAT), (r_w, Z_SEAT), (r_w, CYL_H), (LUG_RI, CYL_H)], LUG_W, phi_deg)
-    slot = radial_prism([(LUG_RI - 1, Z_SEAT - 1), (FIN_R1 + PLAY, Z_SEAT - 1),
-                         (FIN_R1 + PLAY, Z_SEAT + FIN_H + 1.0), (LUG_RI - 1, Z_SEAT + FIN_H + 1.0)],
-                        FIN_W + 2 * PLAY, phi_deg)
-    return block - slot
+    p0, p1, hw = FIN_R0 - PLAY, FIN_R1 + PLAY, FIN_W / 2 + PLAY
+    z_wall = Z_SEAT + FIN_H + POCKET_GAP
+    body = hull_box(rect(p0, p1, hw, Z_SEAT - 1) + rect(p0, p1, hw, z_wall)
+                    + [(p0, 0, z_wall + hw), (p1, 0, z_wall + hw)], phi_deg)
+    c = LEAD_IN
+    mouth = hull_box(rect(p0 - c, p1 + c, hw + c, Z_SEAT - 1) + rect(p0 - c, p1 + c, hw + c, Z_SEAT)
+                     + rect(p0, p1, hw, Z_SEAT + c), phi_deg)
+    return block - body - mouth
 
 
 def cylinder(t_picture=WALL_PICTURE):
@@ -183,8 +200,9 @@ def spoke(phi_deg):
     wedge = Manifold.extrude(trap, 40.0).translate([0, 0, 40.0]).rotate([90, 0, 0]).rotate([0, 0, 90 + phi_deg])
     wide = radial_prism([(u0, z0), (r0, z0), (r1, z1), (u1, w1), (u0, w0)], PAD_W, phi_deg)
     blade = blade + (wide ^ wedge)
-    fin = radial_prism([(FIN_R0, Z_SEAT - 0.5), (FIN_R1, Z_SEAT - 0.5), (FIN_R1, Z_SEAT + FIN_H),
-                        (FIN_R0, Z_SEAT + FIN_H)], FIN_W, phi_deg)
+    c, hw = LEAD_IN, FIN_W / 2      # fin with a 0.5 mm chamfer on top: it finds the pocket more easily
+    fin = hull_box(rect(FIN_R0, FIN_R1, hw, Z_SEAT - 0.5) + rect(FIN_R0, FIN_R1, hw, Z_SEAT + FIN_H - c)
+                   + rect(FIN_R0 + c, FIN_R1 - c, hw - c, Z_SEAT + FIN_H), phi_deg)
     return blade + fin
 
 
@@ -265,6 +283,14 @@ def slide_check(cyl, spd, start=20.0, step=0.25):
     return max((cyl.translate([0, 0, dz]) ^ spd).volume() for dz in np.arange(start, -0.001, -step))
 
 
+def trapped_check(cyl, spd, shift=1.0, turn=2.0):
+    """Seated cylinder moved sideways in 8 directions and turned both ways: each move must hit the fins
+    (overlap > 0), so the fins cannot slip out of the pockets. Returns the smallest overlap in mm3."""
+    moves = [cyl.translate([shift * math.cos(math.radians(a)), shift * math.sin(math.radians(a)), 0])
+             for a in range(0, 360, 45)] + [cyl.rotate([0, 0, t]) for t in (-turn, turn)]
+    return round(min((m ^ spd).volume() for m in moves), 2)
+
+
 def bulb_r(z):
     zb0 = RING_Z + BULB_GAP
     t = (z - (zb0 + BULB_L / 2)) / (BULB_L / 2)
@@ -333,6 +359,8 @@ def main():
     print(f"assembly: adapter/spider {(adp ^ spd).volume():.4f}, adapter/cylinder {(adp ^ cyl).volume():.4f} mm3 (must be 0)")
     lift = [(dz, round((cyl.translate([0, 0, -dz]) ^ spd).volume(), 1)) for dz in (0.5, 1.0)]
     print("assembly: cylinder pushed 0.5 / 1.0 mm lower than seated hits the spoke ends (mm3):", lift)
+    print("assembly: trapped check, seated cylinder moved 1 mm sideways or turned 2 deg (every value must be > 0):",
+          trapped_check(cyl, spd))
 
     for name, man in (("cylinder", cyl), ("spider", spd), ("adapter", adp)):
         to_trimesh(man).export(OUT / "assembly" / f"{name}.stl")

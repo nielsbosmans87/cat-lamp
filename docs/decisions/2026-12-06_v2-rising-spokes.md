@@ -17,7 +17,9 @@ gets extra checks.
   keeps the bulb near mid-height, keeps the spokes steep, puts nothing flat in the light, and keeps the joint
   out of the picture.
 - **Ring top at 40 mm**, bulb glass at 48–118 mm (mid-height of the 160 mm cylinder).
-- **Joint at the top rim:** fins on the spoke ends slide into 8 lugs; the lugs rest on the spoke ends.
+- **Joint at the top rim:** fins on the spoke ends slide into blind pockets in 8 lugs; the lugs rest on the
+  spoke ends. The pockets are open only at the bottom (round 3, owner), so a fin cannot slip out. The cylinder's
+  weight holds it on; there is no lock against lifting (owner's choice).
 - **Prints:** spider upright with the ring on the bed; cylinder upside down with the lugs on the bed; adapter flat.
 - **Filament:** white PETG. Picture 0.6–3.0 mm, plain rims 1.6 mm, strip 0.6–3.2 mm.
 
