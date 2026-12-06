@@ -1,22 +1,23 @@
 #!/usr/bin/env python3
-"""Cat lamp v2, Step 1: lithophane cylinder, flat spider and adapter (no picture yet).
+"""Cat lamp v2, Step 1 (round 2): lithophane cylinder, rising-spoke spider and adapter (no picture yet).
 
 Run:  python3 "v2 lithophane/cad/lithophane_shade.py"
 Out:  v2 lithophane/cad/out/  (STL + 3MF of each part, in its print orientation)
       v2 lithophane/cad/out/assembly/  (STL of each part in lamp position, for the renders)
 
 Three parts:
-- cylinder: one thin wall, Ø140 x 160 mm, open at top and bottom. Printed upright and upside down,
-  so the seat ledge inside has its flat face up and its 45-degree chamfer below (no supports).
-  The wall is a vertex grid (angle x height), so Step 3 can move each vertex from a height map.
-  Step 1 uses a flat placeholder thickness where the picture will go.
-- spider: mounting ring Ø47/Ø28 x 5 mm, 24 thin spokes, an outer rim and 3 snap clips.
-  Printed flat. It is a stack of vertical extrusions, so nothing can overhang.
+- cylinder: one thin wall, Ø140 x 160 mm, open at top and bottom, white PETG. Printed upright and
+  upside down. At the top rim (lamp position) there are 8 small lugs with a slot each; the cylinder
+  hangs on the spider by these lugs. The wall is a vertex grid (angle x height), so Step 3 can move
+  each vertex from the picture's height map. Step 1 uses a flat placeholder thickness.
+- spider: mounting ring Ø47/Ø28 x 5 mm and 8 spokes that rise steeply (about 70 degrees) from the ring
+  to the top rim. Each spoke is a thin blade in a plane through the lamp's axis, so it is edge-on to
+  the bulb's light. Printed upright with the ring on the bed: every spoke leans at most 20 degrees.
 - adapter: flat washer Ø40/Ø28 between the socket shoulder and the ring.
 
-How the parts go together: the spider sits on the socket (shoulder -> adapter -> ring -> nut).
-The cylinder is lowered straight down over it. Its inside ledge lands on the spider rim, and the
-3 clip hooks spring out over the ledge, so the cylinder does not fall off when the lamp is lifted.
+How the parts go together: the spider sits on the socket (shoulder -> adapter -> ring -> nut). The
+cylinder is lowered straight down over it, turned so the 8 lug slots slide over the 8 spoke fins, until
+the lugs rest on the flat spoke ends. The bulb sits near mid-height, as in most lithophane lamps.
 
 Coordinates: lamp position, z = 0 at the bottom edge of the cylinder, z up. Units: mm.
 Needs: numpy, shapely, manifold3d, trimesh (+ networkx, lxml for .3mf).
@@ -36,54 +37,49 @@ OUT = ROOT / "out"
 # ---- Main sizes (owner's numbers) -----------------------------------------------------------
 CYL_OD = 140.0        # cylinder outer diameter
 CYL_H = 160.0         # cylinder height
-RING_Z = 45.0         # top face of the mounting ring above the bottom edge (owner, 2026-12-06)
+RING_Z = 40.0         # top face of the mounting ring above the bottom edge: bulb near mid-height
 RING_ID = 28.0        # mounting ring: same interface as v1
 RING_OD = 47.0
 RING_T = 5.0
 
-# ---- Cylinder wall ---------------------------------------------------------------------------
-WALL_PLAIN = 1.2      # plain wall (rims, area around the ledge): thin, so no dark bands (PETG-GF)
-WALL_PICTURE = 1.4    # Step 1 placeholder for the picture band (mean of the lithophane range)
-RIM_H = 4.0           # plain rim height at top and bottom
-PIC_Z0, PIC_Z1 = 49.0, CYL_H - RIM_H   # picture band (above the ledge, below the top rim)
+# ---- Lithophane wall (white PETG, values used by lithophane lamp makers online) ---------------
+T_MIN, T_MAX = 0.6, 3.0   # brightest / darkest picture thickness (calibration strip decides)
+WALL_PLAIN = 1.6      # plain rims: never darker than the picture's dark areas, no dark bands
+WALL_PICTURE = 1.8    # Step 1 placeholder for the picture band (middle of 0.6-3.0)
+PIC_Z0, PIC_Z1 = 5.0, 148.0   # picture band; plain rims below and above (lugs at the top)
 RAMP = 2.0            # thickness ramp between plain wall and picture band
 N_THETA = 720         # grid columns (0.5 degree, 0.6 mm on the surface); Step 3 uses about 0.2 mm
 DZ = 1.0              # grid row step; Step 3 uses about 0.2 mm
 
-# ---- Seat ledge (inside the cylinder) and spider rim -----------------------------------------
-SPIDER_Z0 = RING_Z - RING_T   # flat bottom of the spider = bottom of the ring
-SP_RIM_H = 3.0        # spider rim and spoke height at the rim
-LEDGE_Z = SPIDER_Z0 + SP_RIM_H  # flat (lower) face of the ledge rests on the rim top
-LEDGE_DEPTH = 2.0     # how far the ledge stands in from the plain inner wall
-LEDGE_LIP = 0.4       # short vertical face at the ledge's inner edge
-PLAY = 0.3            # radial play between spider rim and cylinder wall
-SP_RIM_W = 3.0        # radial width of the spider rim
-
-# ---- Spider ------------------------------------------------------------------------------------
-N_SPOKES = 24
-SPOKE_W = 1.6         # thin vertical blades: thin shadow lines on the wall below
-CLIPS = 3             # snap clips, 120 degrees apart, each between two spokes
-CLIP_T = 1.0          # radial thickness of the clip beam (it flexes inward)
-CLIP_GAP = 0.4        # radial gap between clip and the ledge's inner edge
-HOOK = 1.0            # how far the hook stands out from the clip (catches 0.6 mm over the ledge)
-HOOK_SLOPE = 1.2      # dz/dr of the hook's lower face (> 1: steeper than 45 degrees, prints clean)
-POST_TOP = 7.0        # clip post height above the spider bottom
+# ---- Spider -----------------------------------------------------------------------------------
+N_SPOKES = 8          # few spokes: wide gaps at the top, so a hand reaches the bulb and the nut
+SPOKE_W = 2.4         # blade width (seen from the bulb)
+Z_SEAT = 154.0        # flat spoke ends: the cylinder's lugs rest here
+R_END = 66.5          # outer corner of the spoke end: clears a 3.0 mm picture wall (inner r 67.0) while sliding
+DEPTH_ROOT, DEPTH_END = 12.0, 8.0   # blade depth (vertical) at the ring and at the end
+FIN_W, FIN_R0, FIN_R1, FIN_H = 2.0, 64.3, 66.3, 3.0   # locating fin on each spoke end
+PAD_W = 6.0           # spoke end widens to this (45-degree chamfer below), the lug rests on it
+PLAY = 0.3            # play between fin and slot
 ADAPTER_OD = 40.0
 ADAPTER_T = 2.0       # flat washer: flat top and flat bottom
 
-# ---- Lamp (from v1; egg and socket are estimates, owner to measure) -------------------------
+# ---- Lugs on the cylinder (top rim) ------------------------------------------------------------
+LUG_W = 10.0          # tangential width
+LUG_RI = 63.0         # inner face
+
+# ---- Lamp (from the owner's photo with a ruler, 2026-12-06: about +-10 mm) -------------------
 BULB_D, BULB_L, BULB_GAP = 45.0, 70.0, 8.0   # E14 bulb envelope, glass starts BULB_GAP above the ring top
-SOCKET_LEN = 69.4     # egg top to socket shoulder (estimated)
-EGG_D, EGG_H = 105.0, 120.0                  # estimated
-THREAD_FREE = 12.0    # free thread above the shoulder (owner: at least 12 mm)
+SOCKET_LEN = 22.0     # egg top to socket shoulder (photo)
+THREAD_FREE = 25.0    # free thread above the shoulder (photo)
+EGG_H = 205.0         # egg height (photo)
+# egg outline (radius, depth below the egg top), teardrop from the photo
+EGG_PROFILE = [(22, 0), (27, 10), (36, 30), (50, 65), (61, 105), (67, 140), (67, 165), (60, 188), (45, 200), (30, 205)]
 
 R_O = CYL_OD / 2
 R_IN_PLAIN = R_O - WALL_PLAIN
-LEDGE_R = R_IN_PLAIN - LEDGE_DEPTH
-SP_RIM_RO = R_IN_PLAIN - PLAY
-SP_RIM_RI = SP_RIM_RO - SP_RIM_W
-CLIP_RO = LEDGE_R - CLIP_GAP
-CLIP_RI = CLIP_RO - CLIP_T
+SPIDER_Z0 = RING_Z - RING_T           # flat bottom of the ring
+SHOULDER_Z = SPIDER_Z0 - ADAPTER_T
+EGG_TOP_Z = SHOULDER_Z - SOCKET_LEN
 
 
 def rev(prof, deg=360.0, seg=360):
@@ -95,15 +91,29 @@ def annulus(ri, ro, z0, z1, seg=360):
     return rev([(ri, z0), (ro, z0), (ro, z1), (ri, z1)], seg=seg)
 
 
+def arc_piece(prof, a0, a1, seg_per_deg=4):
+    deg = a1 - a0
+    return rev(prof, deg, max(4, int(deg * seg_per_deg))).rotate([0, 0, a0])
+
+
+def radial_prism(prof, width, phi_deg):
+    """Extrude an (r, z) outline to a given width, centred on the radial plane at angle phi."""
+    cs = CrossSection([np.array(prof, float)], m3.FillRule.EvenOdd)
+    m = Manifold.extrude(cs, width).translate([0, 0, -width / 2]).rotate([90, 0, 0])
+    return m.rotate([0, 0, phi_deg])
+
+
+def spoke_angles():
+    return [k * 360.0 / N_SPOKES for k in range(N_SPOKES)]
+
+
 # ---- Cylinder ----------------------------------------------------------------------------------
-def wall_thickness(theta, z):
+def wall_thickness(theta, z, t_picture=WALL_PICTURE):
     """Wall thickness map t(theta, z). Step 1: plain wall, placeholder band where the picture goes.
-    Step 3 replaces the band with the picture's height map."""
+    Step 3 replaces the band with the picture's height map (T_MIN .. T_MAX)."""
     z = np.asarray(z, float)
-    up = np.clip((z - PIC_Z0) / RAMP, 0, 1)
-    down = np.clip((PIC_Z1 - z) / RAMP, 0, 1)
-    band = np.minimum(up, down)
-    return WALL_PLAIN + (WALL_PICTURE - WALL_PLAIN) * band + 0 * theta
+    band = np.minimum(np.clip((z - PIC_Z0) / RAMP, 0, 1), np.clip((PIC_Z1 - z) / RAMP, 0, 1))
+    return WALL_PLAIN + (t_picture - WALL_PLAIN) * band + 0 * theta
 
 
 def tube_mesh(t_fn=wall_thickness, n_theta=N_THETA, dz=DZ):
@@ -112,118 +122,83 @@ def tube_mesh(t_fn=wall_thickness, n_theta=N_THETA, dz=DZ):
     th = np.linspace(0, 2 * math.pi, n_theta, endpoint=False)
     zs = np.linspace(0, CYL_H, int(round(CYL_H / dz)) + 1)
     T, Z = np.meshgrid(th, zs)                       # rows = z, columns = theta
-    t = t_fn(T, Z)
-    ro = np.full_like(T, R_O)
-    ri = R_O - t
+    ri = R_O - t_fn(T, Z)
     c, s = np.cos(T), np.sin(T)
-    outer = np.stack([ro * c, ro * s, Z], -1).reshape(-1, 3)
+    outer = np.stack([R_O * c, R_O * s, Z], -1).reshape(-1, 3)
     inner = np.stack([ri * c, ri * s, Z], -1).reshape(-1, 3)
     nz, nt = T.shape
-    verts = np.vstack([outer, inner])
     off = nz * nt
-    idx = lambda i, j: i * nt + (j % nt)  # noqa: E731
-    faces = []
-    for i in range(nz - 1):
-        for j in range(nt):
-            a, b, cc, d = idx(i, j), idx(i, j + 1), idx(i + 1, j + 1), idx(i + 1, j)
-            faces += [(a, b, cc), (a, cc, d)]                          # outer, normal out
-            faces += [(off + a, off + cc, off + b), (off + a, off + d, off + cc)]  # inner, normal in
-    for j in range(nt):
-        a, b = idx(0, j), idx(0, j + 1)                                # bottom annulus
-        faces += [(a, off + b, b), (a, off + a, off + b)]
-        a, b = idx(nz - 1, j), idx(nz - 1, j + 1)                      # top annulus
-        faces += [(a, b, off + b), (a, off + b, off + a)]
-    mesh = Mesh(vert_properties=verts.astype(np.float32), tri_verts=np.array(faces, np.uint32))
-    man = Manifold(mesh)
+    i, j = np.meshgrid(np.arange(nz - 1), np.arange(nt), indexing="ij")
+    a, b = i * nt + j, i * nt + (j + 1) % nt
+    cc, d = (i + 1) * nt + (j + 1) % nt, (i + 1) * nt + j
+    quads = [np.stack(f, -1).reshape(-1, 3) for f in
+             ((a, b, cc), (a, cc, d), (off + a, off + cc, off + b), (off + a, off + d, off + cc))]
+    jj = np.arange(nt)
+    b0, b1 = jj, (jj + 1) % nt
+    t0, t1 = (nz - 1) * nt + jj, (nz - 1) * nt + (jj + 1) % nt
+    caps = [np.stack(f, -1) for f in ((b0, off + b1, b1), (b0, off + b0, off + b1),
+                                      (t0, t1, off + t1), (t0, off + t1, off + t0))]
+    faces = np.vstack(quads + caps).astype(np.uint32)
+    verts = np.vstack([outer, inner]).astype(np.float32)
+    man = Manifold(Mesh(vert_properties=verts, tri_verts=faces))
     assert man.status() == m3.Error.NoError, man.status()
-    if man.volume() < 0:
-        raise RuntimeError("tube faces point inward")
+    assert man.volume() > 0, "tube faces point inward"
     return man
 
 
-def ledge():
-    """Inside seat ledge. Lamp position: flat face down at LEDGE_Z (it rests on the spider rim),
-    45-degree chamfer above. Printed upside down, so the flat face points up: no overhang."""
-    r_w = R_O - 0.3   # reach into the wall, so the union is solid
-    return rev([(LEDGE_R, LEDGE_Z), (r_w, LEDGE_Z), (r_w, LEDGE_Z + LEDGE_LIP + (r_w - LEDGE_R)),
-                (LEDGE_R, LEDGE_Z + LEDGE_LIP)], seg=N_THETA)
+def lug(phi_deg):
+    """Small block on the inside of the top rim, with a slot (open downward and inward) for a spoke fin."""
+    r_w = R_O - 0.3
+    block = radial_prism([(LUG_RI, Z_SEAT), (r_w, Z_SEAT), (r_w, CYL_H), (LUG_RI, CYL_H)], LUG_W, phi_deg)
+    slot = radial_prism([(LUG_RI - 1, Z_SEAT - 1), (FIN_R1 + PLAY, Z_SEAT - 1),
+                         (FIN_R1 + PLAY, Z_SEAT + FIN_H + 1.0), (LUG_RI - 1, Z_SEAT + FIN_H + 1.0)],
+                        FIN_W + 2 * PLAY, phi_deg)
+    return block - slot
 
 
-def cylinder():
-    return tube_mesh() + ledge()
+def cylinder(t_picture=WALL_PICTURE):
+    tube = tube_mesh(lambda T, Z: wall_thickness(T, Z, t_picture))
+    return Manifold.batch_boolean([tube] + [lug(a) for a in spoke_angles()], m3.OpType.Add)
 
 
 # ---- Spider ------------------------------------------------------------------------------------
+def spoke_lines():
+    """Lower and upper edge of a blade as (r0, z0, r1, z1). The lower edge starts on the bed at the
+    ring and ends at the outer corner of the flat end; the upper edge is DEPTH_* higher."""
+    r0, z0 = RING_OD / 2, SPIDER_Z0
+    slope = (Z_SEAT - z0) / (R_END - r0)
+    r_up_end = R_END - DEPTH_END / slope
+    return (r0, z0, R_END, Z_SEAT), (RING_OD / 2 - 1.5, z0 + DEPTH_ROOT, r_up_end, Z_SEAT), slope
+
+
 def spoke(phi_deg):
-    """Thin vertical blade from the ring to the rim: 5 mm high at the ring, SP_RIM_H at the rim."""
-    r0, r1 = RING_OD / 2 - 0.5, SP_RIM_RI + 0.5
-    z0 = SPIDER_Z0
-    prof = [(r0, z0), (r1, z0), (r1, z0 + SP_RIM_H), (r0 + 0.5, z0 + RING_T), (r0, z0 + RING_T)]
-    cs = CrossSection([np.array(prof)], m3.FillRule.EvenOdd)
-    blade = Manifold.extrude(cs, SPOKE_W).translate([0, 0, -SPOKE_W / 2]).rotate([90, 0, 0])
-    return blade.rotate([0, 0, phi_deg])
+    (r0, z0, r1, z1), (u0, w0, u1, w1), _ = spoke_lines()
+    blade = radial_prism([(u0, z0), (r0, z0), (r1, z1), (u1, w1), (u0, w0)], SPOKE_W, phi_deg)
+    # pad: the blade end widens to PAD_W with a 45-degree chamfer underneath (prints without support)
+    hw, z_top = SPOKE_W / 2, Z_SEAT
+    z_ch = z_top - 1.0                      # straight part 1 mm, chamfer below it
+    z_bot = z_ch - (PAD_W / 2 - hw)
+    trap = CrossSection([np.array([(-hw, z_bot), (hw, z_bot), (PAD_W / 2, z_ch), (PAD_W / 2, z_top),
+                                   (-PAD_W / 2, z_top), (-PAD_W / 2, z_ch)])], m3.FillRule.EvenOdd)
+    wedge = Manifold.extrude(trap, 40.0).translate([0, 0, 40.0]).rotate([90, 0, 0]).rotate([0, 0, 90 + phi_deg])
+    wide = radial_prism([(u0, z0), (r0, z0), (r1, z1), (u1, w1), (u0, w0)], PAD_W, phi_deg)
+    blade = blade + (wide ^ wedge)
+    fin = radial_prism([(FIN_R0, Z_SEAT - 0.5), (FIN_R1, Z_SEAT - 0.5), (FIN_R1, Z_SEAT + FIN_H),
+                        (FIN_R0, Z_SEAT + FIN_H)], FIN_W, phi_deg)
+    return blade + fin
 
 
-def clip_angles():
-    """(start, post start, end) angles in degrees of each clip, inside one spoke gap."""
-    pitch = 360.0 / N_SPOKES
-    out = []
-    for k in range(CLIPS):
-        a = k * 360.0 / CLIPS
-        out.append((a + 0.8, a + 9.0, a + 12.0, a + pitch - 0.8))
-    return out
-
-
-def hook_profile():
-    """(r, z) outline of the hook on the clip post (lamp position). Lower face is HOOK_SLOPE steep,
-    so it prints without support and sits clear of the ledge's 45-degree chamfer."""
-    z_lo = LEDGE_Z + LEDGE_LIP + (CLIP_RO - LEDGE_R) + 0.4   # just above the chamfer line
-    rt = CLIP_RO + HOOK
-    z_tip = z_lo + HOOK * HOOK_SLOPE
-    return [(CLIP_RO - 0.3, z_lo), (CLIP_RO, z_lo), (rt, z_tip), (rt, z_tip + 0.2),
-            (CLIP_RO, z_tip + 0.2 + HOOK * HOOK_SLOPE), (CLIP_RO - 0.3, z_tip + 0.2 + HOOK * HOOK_SLOPE)]
-
-
-def arc_piece(prof, a0, a1, seg_per_deg=4):
-    deg = a1 - a0
-    return rev(prof, deg, max(4, int(deg * seg_per_deg))).rotate([0, 0, a0])
-
-
-def clip(a_root, a_post, a_end):
-    """Snap clip: a thin arc beam (flexes inward) from the rim stub to a post with a hook on top."""
-    z0 = SPIDER_Z0
-    beam = arc_piece([(CLIP_RI, z0), (CLIP_RO, z0), (CLIP_RO, z0 + SP_RIM_H), (CLIP_RI, z0 + SP_RIM_H)],
-                     a_root - 2.5, a_end)
-    post = arc_piece([(CLIP_RI, z0), (CLIP_RO, z0), (CLIP_RO, z0 + POST_TOP), (CLIP_RI, z0 + POST_TOP)],
-                     a_post, a_end)
-    hook = arc_piece(hook_profile(), a_post, a_end)
-    return beam + post + hook
-
-
-def spider(with_clips=True):
-    z0 = SPIDER_Z0
-    parts = [annulus(RING_ID / 2, RING_OD / 2, z0, z0 + RING_T)]
-    parts += [spoke(k * 360.0 / N_SPOKES) for k in range(N_SPOKES)]
-    rim = annulus(SP_RIM_RI, SP_RIM_RO, z0, z0 + SP_RIM_H)
-    cuts = []
-    for a_root, a_post, a_end, a_gap in clip_angles():
-        # the rim is open over the clip, so the beam can flex and the hook can pass the ledge
-        cuts.append(arc_piece([(SP_RIM_RI - 0.1, z0 - 1), (SP_RIM_RO + 1, z0 - 1),
-                               (SP_RIM_RO + 1, z0 + SP_RIM_H + 1), (SP_RIM_RI - 0.1, z0 + SP_RIM_H + 1)],
-                              a_root, a_gap))
-    rim = rim - Manifold.batch_boolean(cuts, m3.OpType.Add)
-    parts.append(rim)
-    if with_clips:
-        parts += [clip(a, p, e) for a, p, e, _ in clip_angles()]
+def spider():
+    parts = [annulus(RING_ID / 2, RING_OD / 2, SPIDER_Z0, RING_Z)] + [spoke(a) for a in spoke_angles()]
     return Manifold.batch_boolean(parts, m3.OpType.Add)
 
 
 def adapter():
     """Flat washer under the ring: flat bottom on the socket shoulder, flat top under the ring."""
-    return annulus(RING_ID / 2, ADAPTER_OD / 2, SPIDER_Z0 - ADAPTER_T, SPIDER_Z0)
+    return annulus(RING_ID / 2, ADAPTER_OD / 2, SHOULDER_Z, SPIDER_Z0)
 
 
-# ---- Checks (helpers copied from v1 cad/cat_shade.py) ---------------------------------------
+# ---- Checks ----------------------------------------------------------------------------------
 def to_trimesh(man):
     import trimesh
     m = man.to_mesh()
@@ -241,8 +216,8 @@ def section(man, z):
 
 
 def layer_check(man, z0, z1, layer=0.2):
-    """Print-without-supports check: every layer must sit on the layer below, grown by one
-    layer height (45 degrees). Reports material that overhangs more than about 0.6 mm."""
+    """v1 print check: every layer must sit on the layer below, grown by one layer height
+    (45 degrees). Reports material that overhangs more than about 0.6 mm."""
     zs = np.arange(z0 + layer / 2, z1, layer)
     prev, worst = None, []
     for z in zs:
@@ -290,59 +265,82 @@ def slide_check(cyl, spd, start=20.0, step=0.25):
     return max((cyl.translate([0, 0, dz]) ^ spd).volume() for dz in np.arange(start, -0.001, -step))
 
 
-def clip_numbers():
-    """Snap: how far each clip must bend, and the bending strain of the beam (simple cantilever)."""
-    deflect = (CLIP_RO + HOOK) - LEDGE_R + 0.1          # hook tip must pass the ledge edge
-    a_root, a_post, a_end, _ = clip_angles()[0]
-    L = math.radians((a_post + a_end) / 2 - a_root) * (CLIP_RO + CLIP_RI) / 2
-    strain = 1.5 * CLIP_T * deflect / L ** 2           # eps = 3 t d / (2 L^2)
-    catch = CLIP_RO + HOOK - LEDGE_R
-    return dict(deflection_mm=round(deflect, 2), beam_length_mm=round(L, 1),
-                strain_pct=round(100 * strain, 2), catch_over_ledge_mm=round(catch, 2))
+def bulb_r(z):
+    zb0 = RING_Z + BULB_GAP
+    t = (z - (zb0 + BULB_L / 2)) / (BULB_L / 2)
+    return BULB_D / 2 * math.sqrt(max(0.0, 1 - t * t))
+
+
+def egg_r(z):
+    """Egg radius at height z (lamp coordinates), from the photo outline."""
+    d = EGG_TOP_Z - z
+    rs, ds = zip(*EGG_PROFILE)
+    return float(np.interp(d, ds, rs, left=0.0, right=0.0))
+
+
+def light_profile(zs=None, bulb=(None, None)):
+    """Relative light on the wall from the bulb as a line on the axis (1.0 = brightest spot)."""
+    zs = np.arange(1.0, CYL_H, 1.0) if zs is None else zs
+    b0 = RING_Z + BULB_GAP if bulb[0] is None else bulb[0]
+    b1 = b0 + BULB_L if bulb[1] is None else bulb[1]
+    src = np.linspace(b0, b1, 200)
+    R = R_IN_PLAIN
+    e = np.array([np.mean(R / (R ** 2 + (z - src) ** 2) ** 1.5) for z in zs])
+    return zs, e / e.max()
 
 
 def clearances():
-    """Bulb, thread and (estimated) egg clearances in mm."""
+    """Bulb, spoke, thread and egg clearances in mm."""
+    (r0, z0, r1, z1), (u0, w0, u1, w1), slope = spoke_lines()
     zb0 = RING_Z + BULB_GAP
-    shoulder = SPIDER_Z0 - ADAPTER_T
+    gaps = []
+    for z in np.arange(zb0, zb0 + BULB_L, 0.5):
+        r_in = u0 + (z - w0) * (u1 - u0) / (w1 - w0)      # blade inner (upper) edge at this height
+        gaps.append(r_in - bulb_r(z))
+    egg = min(R_O - WALL_PLAIN - egg_r(z) for z in np.arange(0, max(0.0, EGG_TOP_Z) + 0.01, 0.5))
+    r_mid = 45.0
+    zs, e = light_profile()
     return dict(
-        bulb_to_wall=round(LEDGE_R - BULB_D / 2, 1) if zb0 < LEDGE_Z + 3 else round(R_O - WALL_PICTURE - 1.0 - BULB_D / 2, 1),
-        bulb_top_to_cylinder_top=round(CYL_H - (zb0 + BULB_L), 1),
         bulb_glass_z=(zb0, zb0 + BULB_L),
-        ring_top_to_bulb=BULB_GAP,
-        stack_on_thread=round(RING_T + ADAPTER_T, 1),
-        thread_left_for_nut=round(THREAD_FREE - RING_T - ADAPTER_T, 1),
-        shoulder_z=shoulder,
-        egg_top_z_estimated=round(shoulder - SOCKET_LEN, 1),
-        gap_cylinder_bottom_to_egg_top_estimated=round(-(shoulder - SOCKET_LEN), 1),
+        bulb_to_wall=round(R_O - T_MAX - BULB_D / 2, 1),
+        bulb_top_to_cylinder_top=round(CYL_H - (zb0 + BULB_L), 1),
+        bulb_to_spokes_min=round(min(gaps), 1),
+        spoke_angle_from_horizontal_deg=round(math.degrees(math.atan(slope)), 1),
+        spoke_lean_from_vertical_deg=round(90 - math.degrees(math.atan(slope)), 1),
+        hand_gap_between_spokes_at_top=round(2 * math.pi * 66 / N_SPOKES - SPOKE_W, 1),
+        spoke_shadow_width_on_wall_point_source=round(SPOKE_W * R_IN_PLAIN / r_mid, 1),
+        stack_on_thread=RING_T + ADAPTER_T,
+        thread_left_for_nut_photo=round(THREAD_FREE - RING_T - ADAPTER_T, 1),
+        egg_top_z_photo=round(EGG_TOP_Z, 1),
+        cylinder_to_egg_min_photo=round(egg, 1),
+        light_bottom_mid_top=[round(float(e[i]), 2) for i in (0, len(e) // 2, -1)],
     )
 
 
 def main():
     OUT.mkdir(exist_ok=True)
     (OUT / "assembly").mkdir(exist_ok=True)
-    cyl, spd, spd_rigid, adp = cylinder(), spider(), spider(with_clips=False), adapter()
+    for old in OUT.glob("v2_*"):
+        if "calibration" not in old.name:
+            old.unlink()
+    cyl, spd, adp = cylinder(), spider(), adapter()
+    worst = cylinder(T_MAX)    # thickest possible picture: the spokes must still pass
 
     print("clearances:", clearances())
-    print("clips:", clip_numbers())
-    seated = (cyl ^ spd).volume()
-    slide = slide_check(cyl, spd_rigid)
-    print(f"assembly: seated overlap cylinder/spider {seated:.4f} mm3 (must be 0)")
-    print(f"assembly: cylinder lowered from +20 mm onto the spider without clips, worst overlap {slide:.4f} mm3 (must be 0)")
+    print(f"assembly: seated overlap cylinder/spider {(cyl ^ spd).volume():.4f} mm3 (must be 0)")
+    print(f"assembly: cylinder lowered from +20 mm onto the spider, worst overlap {slide_check(cyl, spd):.4f} mm3 (must be 0)")
+    print(f"assembly: same with a {T_MAX} mm picture everywhere, worst overlap {slide_check(worst, spd):.4f} mm3 (must be 0)")
     print(f"assembly: adapter/spider {(adp ^ spd).volume():.4f}, adapter/cylinder {(adp ^ cyl).volume():.4f} mm3 (must be 0)")
-    # The hooks are meant to touch the ledge on the way down (that is the snap). Show where.
-    hits = [(round(float(dz), 2), round((cyl.translate([0, 0, dz]) ^ spd).volume(), 2))
-            for dz in np.arange(6.0, -0.001, -0.25)]
-    print("assembly: hook contact while lowering (dz, mm3):", [h for h in hits if h[1] > 0] or "none")
+    lift = [(dz, round((cyl.translate([0, 0, -dz]) ^ spd).volume(), 1)) for dz in (0.5, 1.0)]
+    print("assembly: cylinder pushed 0.5 / 1.0 mm lower than seated hits the spoke ends (mm3):", lift)
 
     for name, man in (("cylinder", cyl), ("spider", spd), ("adapter", adp)):
         to_trimesh(man).export(OUT / "assembly" / f"{name}.stl")
 
-    # print orientation: cylinder upside down; spider and adapter flat on their bottoms
     prints = {
-        "v2_cylinder_placeholder": cyl.mirror([0, 0, 1]).translate([0, 0, CYL_H]),
-        "v2_spider": spd.translate([0, 0, -SPIDER_Z0]),
-        "v2_adapter": adp.translate([0, 0, -(SPIDER_Z0 - ADAPTER_T)]),
+        "v2_cylinder_placeholder": cyl.mirror([0, 0, 1]).translate([0, 0, CYL_H]),   # upside down
+        "v2_spider": spd.translate([0, 0, -SPIDER_Z0]),                               # ring on the bed
+        "v2_adapter": adp.translate([0, 0, -SHOULDER_Z]),
     }
     report = []
     for name, man in prints.items():
@@ -352,7 +350,7 @@ def main():
         bb = tm.bounds
         report.append(dict(part=name, valid=str(man.status()), triangles=len(tm.faces),
                            nonmanifold_edges=int((uses != 2).sum()), watertight=bool(tm.is_watertight),
-                           volume_cm3=round(tm.volume / 1000, 1), mass_petg_g=round(tm.volume / 1000 * 1.30, 0),
+                           volume_cm3=round(tm.volume / 1000, 1), mass_petg_g=round(tm.volume / 1000 * 1.27),
                            size_mm=tuple(round(float(v), 1) for v in bb[1] - bb[0]),
                            overhang_spots=layer_check(man, zmin, zmax),
                            strict_overhang_mm=strict_overhang(man, zmin, zmax)))

@@ -1,6 +1,6 @@
 # v2: lithophane cylinder with a separate flat spider
 
-**Status:** accepted for Step 1, 2026-12-06 (lithophane numbers to be confirmed with the calibration strip)
+**Status:** replaced on 2026-12-06 by [rising spokes](2026-12-06_v2-rising-spokes.md)
 
 ## Context
 

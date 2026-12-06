@@ -5,10 +5,10 @@ Run:  python3 "v2 lithophane/cad/calibration_strip.py"
 Out:  v2 lithophane/cad/out/v2_calibration_strip.stl / .3mf
 
 A curved strip with the same radius as the shade (R70), printed upright like the shade, in the
-same filament and with the same slicer settings. It has 11 columns, 0.4 to 2.4 mm thick in
+same filament and with the same slicer settings. It has 14 columns, 0.6 to 3.2 mm thick in
 0.2 mm steps. The outside is smooth; the steps are on the inside, as on the shade.
 A foot on the outside keeps it standing; each column's thickness is cut into the top of the foot
-as two small digits (04, 06, ... 24 = tenths of a mm). Hold it in front of the lit lamp and
+as two small digits (06, 08, ... 32 = tenths of a mm). Hold it in front of the lit lamp and
 take a photo: the thinnest step that still looks different from its neighbour, and the
 thickest step that is still not black, set the picture's thickness range.
 """
@@ -26,7 +26,7 @@ import lithophane_shade as ls
 
 OUT = ls.OUT
 R = ls.R_O
-STEPS = [round(0.4 + 0.2 * i, 1) for i in range(11)]
+STEPS = [round(0.6 + 0.2 * i, 1) for i in range(14)]   # white PETG: online lamp range 0.6-3.0, plus one step
 COL_W = 8.0          # column width on the outer surface
 H = 30.0             # light area height
 FOOT_H, FOOT_D = 3.0, 6.0   # foot height, and how far it stands out from the outer surface
@@ -54,7 +54,7 @@ def strip():
         prof = [(R - t, FOOT_H), (R, FOOT_H), (R, FOOT_H + H), (R - t, FOOT_H + H)]
         parts.append(ls.arc_piece(prof, a0 + i * dphi - 0.01, a0 + (i + 1) * dphi + 0.01))
     # foot (full thickness, stands out to the outside) and thin top bar
-    parts.append(ls.arc_piece([(R - 2.4, 0), (R + FOOT_D, 0), (R + FOOT_D, FOOT_H), (R - 2.4, FOOT_H)],
+    parts.append(ls.arc_piece([(R - STEPS[-1], 0), (R + FOOT_D, 0), (R + FOOT_D, FOOT_H), (R - STEPS[-1], FOOT_H)],
                               a0 - 2, a0 + total + 2))
     # the bar starts as thin as the thinnest column and grows inward at 45 degrees (no overhang)
     zt = FOOT_H + H

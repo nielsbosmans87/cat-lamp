@@ -62,66 +62,64 @@ window.views = {
     { const mc = mat(0xf2efe6, 0.35); mc.depthWrite = false; const m = new THREE.Mesh(cyl, mc); m.renderOrder = 2; scene.add(m); }
     scene.add(new THREE.Mesh(spd, mat(0x6f9fd8))); scene.add(new THREE.Mesh(adp, mat(0xe0a458)));
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), mat(0xffe28a, 0.55));
-    bulb.scale.set(22.5, 22.5, 35); bulb.position.set(0, 0, 88); scene.add(bulb);
-    const egg = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 32), mat(0x161616)); egg.scale.set(52.5, 52.5, 60);
-    egg.position.set(0, 0, -31.4 - 60); scene.add(egg);
-    const sock = new THREE.Mesh(new THREE.CylinderGeometry(14, 14, 69.4, 48), mat(0x777777)); sock.rotation.x = Math.PI / 2;
-    sock.position.set(0, 0, 38 - 34.7); scene.add(sock);
-    const c = cam([380, -520, 300], [0, 0, 35], 170);
+    bulb.scale.set(22.5, 22.5, 35); bulb.position.set(0, 0, 83.0); scene.add(bulb);
+    const egg = new THREE.Mesh(new THREE.LatheGeometry([new THREE.Vector2(0.0,-194.0),new THREE.Vector2(30.0,-194.0),new THREE.Vector2(45.0,-189.0),new THREE.Vector2(60.0,-177.0),new THREE.Vector2(67.0,-154.0),new THREE.Vector2(67.0,-129.0),new THREE.Vector2(61.0,-94.0),new THREE.Vector2(50.0,-54.0),new THREE.Vector2(36.0,-19.0),new THREE.Vector2(27.0,1.0),new THREE.Vector2(22.0,11.0),new THREE.Vector2(0.0,11.0)], 96), mat(0x161616)); egg.rotation.x = Math.PI / 2; scene.add(egg);
+    const sock = new THREE.Mesh(new THREE.CylinderGeometry(13, 13, 22.0, 48), mat(0x555555)); sock.rotation.x = Math.PI / 2;
+    sock.position.set(0, 0, 22.0); scene.add(sock);
+    const c = cam([380, -520, 300], [0, 0, 0], 200);
     renderer.render(scene, c);
     dimLine(c, [-70, 0, 160], [70, 0, 160], 'Ø140');
     dimLine(c, [70, 0, 0], [70, 0, 160], '160');
-    label(c, [40, -40, 43], 'spider (ring top 45 mm above bottom edge)', 260, 120);
-    label(c, [0, 0, 100], 'bulb envelope Ø45 × 70', -230, -150, '#7a6210');
-    label(c, [30, -40, -60], 'lamp base (estimated)', 170, 40, '#444');
+    label(c, [0, -45, 100], 'spider: 8 spokes rising at about 70°', 280, 60);
+    label(c, [0, 0, 95], 'LED bulb envelope Ø45 × 70, near mid-height', -250, -170, '#7a6210');
+    label(c, [40, -40, -80], 'lamp base (from your photo)', 170, 40, '#444');
     title('Assembly, lamp position (cylinder shown see-through; no picture yet)');
   },
   async exploded() {
     const scene = new THREE.Scene(); lights(scene);
     const cyl = await load('/out/assembly/cylinder.stl'), spd = await load('/out/assembly/spider.stl'), adp = await load('/out/assembly/adapter.stl');
-    const m1 = new THREE.Mesh(cyl, mat(0xf2efe6, 0.6)); m1.position.z = 90; scene.add(m1);
+    const m1 = new THREE.Mesh(cyl, mat(0xf2efe6, 0.6)); m1.position.z = 150; scene.add(m1);
     scene.add(new THREE.Mesh(spd, mat(0x6f9fd8)));
     const m3 = new THREE.Mesh(adp, mat(0xe0a458)); m3.position.z = -25; scene.add(m3);
-    const c = cam([380, -520, 260], [0, 0, 90], 175);
+    const c = cam([380, -520, 260], [0, 0, 120], 210);
     renderer.render(scene, c);
-    label(c, [70, 0, 220], 'cylinder: lowered straight down', 60, -40);
-    label(c, [68, 0, 42], 'spider: ledge lands on the rim, 3 clips snap', 90, 30);
-    label(c, [20, 0, 13], 'adapter: flat washer Ø40/Ø28 × 2', 90, 60);
+    label(c, [70, 0, 280], 'cylinder: lowered straight down', 60, -40);
+    label(c, [60, 0, 140], 'spider: fins slide into the lug slots', 110, 40);
+    label(c, [20, 0, 8], 'adapter: flat washer Ø40/Ø28 × 2', 90, 60);
     label(c, [0, 0, -40], 'order on the socket: shoulder → adapter → ring → nut', 0, 60, '#222');
     title('Exploded view');
   },
   async print_layout() {
     const scene = new THREE.Scene(); lights(scene);
     const parts = [['v2_cylinder_placeholder', 0xf2efe6, [0, 0]], ['v2_spider', 0x6f9fd8, [175, 0]],
-                   ['v2_adapter', 0xe0a458, [175, -105]], ['v2_calibration_strip', 0xf2efe6, [10, -125]]];
+                   ['v2_adapter', 0xe0a458, [175, -110]], ['v2_calibration_strip', 0xf2efe6, [-30, -150]]];
     for (const [n, col, [x, y]] of parts) { const m = new THREE.Mesh(await load('/out/' + n + '.stl'), mat(col)); m.position.set(x, y, 0); scene.add(m); }
     const bed = new THREE.Mesh(new THREE.PlaneGeometry(420, 340), mat(0x30343a)); bed.position.set(90, -50, -0.05); scene.add(bed);
     const c = cam([420, -560, 420], [90, -50, 55], 225);
     renderer.render(scene, c);
-    label(c, [0, 70, 160], 'cylinder: upright, upside down (ledge flat face up)', -40, -40);
-    label(c, [175, 60, 7], 'spider: flat, 7 mm high', 40, -70);
-    label(c, [175, -105, 2], 'adapter: flat', 60, 40);
-    label(c, [10, -125, 35], 'calibration strip: upright', -60, 60);
+    label(c, [0, 70, 160], 'cylinder: upright, upside down (lugs on the bed)', -40, -40);
+    label(c, [175, 60, 120], 'spider: upright, ring on the bed, 122 mm', -10, -90);
+    label(c, [175, -110, 2], 'adapter: flat', 60, 40);
+    label(c, [-30, -150, 35], 'calibration strip: upright', -60, 60);
     title('Print orientation: all four parts print without supports');
   },
   async strip() {
     const scene = new THREE.Scene(); lights(scene);
     const m = new THREE.Mesh(await load('/out/v2_calibration_strip.stl'), mat(0xf2efe6)); scene.add(m);
-    const c = cam([-160, 40, 90], [70, 0, 15], 45);
+    const c = cam([-160, 40, 90], [70, 0, 15], 55);
     renderer.render(scene, c);
-    label(c, [70 - 0.4, 40, 30], '0.4 mm', -40, -30);
-    label(c, [70 - 2.4, -40, 30], '2.4 mm', 40, -30);
-    title('Calibration strip, seen from the inside: 11 steps, 0.4 → 2.4 mm');
+    label(c, [48.2, -50.4, 30], '0.6 mm', 40, -40);
+    label(c, [46.4, 50.4, 30], '3.2 mm', -40, -40);
+    title('Calibration strip, seen from the inside: 14 steps, 0.6 → 3.2 mm');
   },
   async mesh_closeup() {
     const scene = new THREE.Scene(); lights(scene);
     const cyl = await load('/out/assembly/cylinder.stl');
     scene.add(new THREE.Mesh(cyl, mat(0xe8e4da)));
     scene.add(new THREE.Mesh(cyl, new THREE.MeshBasicMaterial({ color: 0x333333, wireframe: true })));
-    const c = cam([0, 30, 46], [0, 68, 46], 9);
-    c.position.set(0, 20, 52); c.lookAt(0, 68, 44); c.updateMatrixWorld();
+    const c = cam([20, -25, 140], [66, 0, 154], 14);
     renderer.render(scene, c);
-    title('Close-up of the mesh at the ledge (inside view)');
+    title('Close-up of the mesh: a lug at the top rim (inside view)');
   },
 };
 window.ready = true;

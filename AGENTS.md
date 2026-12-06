@@ -50,7 +50,7 @@ Copy [`.agents/templates/pull-request.md`](.agents/templates/pull-request.md) to
 
 A 3D-printable lamp shade for an E14 table lamp. It replaces a fabric shade.
 
-- Current design: `v2 lithophane/` (lithophane cylinder with two sleeping cats, separate flat spider).
+- Current design: `v2 lithophane/` (lithophane cylinder with two sleeping cats, separate upright spider with spokes rising to the top rim).
   CAD in `v2 lithophane/cad/`, exports in `v2 lithophane/cad/out/`.
 - Old design: `v1 cat shaped/` (cat-shaped shade: `cad/`, `sketches/`, `tools/`). Run its scripts from inside that folder.
 - Folder names contain a space: quote paths in shell commands.

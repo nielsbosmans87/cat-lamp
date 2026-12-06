@@ -9,8 +9,9 @@ A 3D-printed lamp shade for an E14 table lamp. It replaces a fabric shade. Print
 for an LED bulb only.
 
 - **v2 (current): lithophane cylinder.** Ø140 × 160 mm, one thin wall with a picture of two sleeping cats.
-  A separate spoke-and-ring part ("spider", printed flat) holds it on the socket. Mounting ring Ø47 / Ø28 mm,
-  5 mm thick, top face 45 mm above the cylinder's bottom edge. Filament: white PETG-GF.
+  A separate spoke-and-ring part ("spider", printed upright, 122 mm high) holds it on the socket: 8 thin
+  spokes rise at 70° from the ring to the cylinder's top rim. Mounting ring Ø47 / Ø28 mm, 5 mm thick, top face
+  40 mm above the cylinder's bottom edge. Filament: white PETG.
 - **v1 (old): cat-shaped shade.** 250 mm high, in a Ø160 mm envelope, ring at 120 mm. Kept for reference.
 
 ## Repository layout
@@ -18,7 +19,7 @@ for an LED bulb only.
 | Path | Role |
 | ---- | ---- |
 | `v2 lithophane/cad/lithophane_shade.py` | v2 model: cylinder, spider, adapter. Builds, checks (overhang, assembly, clearances) and exports |
-| `v2 lithophane/cad/calibration_strip.py` | Curved test strip with 11 thickness steps (0.4–2.4 mm) for the owner's printer and filament |
+| `v2 lithophane/cad/calibration_strip.py` | Curved test strip with 14 thickness steps (0.6–3.2 mm) for the owner's printer and filament |
 | `v2 lithophane/cad/drawings.py` | Dimensioned 2D drawings (true sections from the model) |
 | `v2 lithophane/cad/render_views.mjs` | Shaded 3D review views (three.js in headless Chromium) |
 | `v2 lithophane/cad/out/` | v2 print files (.stl and .3mf, in print orientation); `assembly/` holds parts in lamp position |
