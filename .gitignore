@@ -1,4 +1,5 @@
 __pycache__/
 *.pyc
-cad/out/heat_*.ply
-cad/out/thermal_*.npz
+**/cad/out/heat_*.ply
+**/cad/out/thermal_*.npz
+**/cad/out/assembly/

@@ -48,11 +48,13 @@ Copy [`.agents/templates/pull-request.md`](.agents/templates/pull-request.md) to
 
 ## This repository
 
-A 3D-printable, cat-shaped lamp shade for an E14 table lamp. It replaces a fabric shade.
+A 3D-printable lamp shade for an E14 table lamp. It replaces a fabric shade.
 
-- Design sketches: `sketches/` (made by `tools/sketch.py`).
-- CAD model (after a concept is chosen): `cad/`. Exports (STL, 3MF) go in `cad/out/`.
-- Print rules: no supports, print upright, white filament, LED bulb only.
+- Current design: `v2 lithophane/` (lithophane cylinder with two sleeping cats, separate flat spider).
+  CAD in `v2 lithophane/cad/`, exports in `v2 lithophane/cad/out/`.
+- Old design: `v1 cat shaped/` (cat-shaped shade: `cad/`, `sketches/`, `tools/`). Run its scripts from inside that folder.
+- Folder names contain a space: quote paths in shell commands.
+- Print rules: no supports, thin walls (no thick solid parts), white filament, LED bulb only.
 - Useful kit skills: `.agents/skills/design/3d-design`, `.agents/skills/design/industrial-design`,
   `.agents/skills/engineering/mechanical-engineering`.
 

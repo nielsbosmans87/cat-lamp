@@ -5,29 +5,38 @@ Write this file in B2 English. Follow `.agents/rules/communication.md`.
 
 ## Purpose
 
-A 3D-printed lamp shade in the shape of a cat. It replaces the fabric shade of an E14 table lamp.
-Fixed requirements: 250 mm high (was 200 mm in round 1), fits in a Ø160 mm cylinder, mounting ring Ø47 / Ø28 mm, 5 mm thick,
-120 mm above the lower edge (round 6; was 67 mm), printed in white without supports.
+A 3D-printed lamp shade for an E14 table lamp. It replaces a fabric shade. Printed in white, without supports,
+for an LED bulb only.
+
+- **v2 (current): lithophane cylinder.** Ø140 × 160 mm, one thin wall with a picture of two sleeping cats.
+  A separate spoke-and-ring part ("spider", printed flat) holds it on the socket. Mounting ring Ø47 / Ø28 mm,
+  5 mm thick, top face 45 mm above the cylinder's bottom edge. Filament: white PETG-GF.
+- **v1 (old): cat-shaped shade.** 250 mm high, in a Ø160 mm envelope, ring at 120 mm. Kept for reference.
 
 ## Repository layout
 
 | Path | Role |
 | ---- | ---- |
-| `tools/sketch.py` | Makes the dimensioned concept sketches and checks overhang and size rules |
-| `tools/sketch_v2.py` | Round 2 sketches: variations of concept 1, built on `tools/sketch.py` |
-| `sketches/` | Concept sketches (SVG); round 2 in `sketches/round-2/` |
-| `cad/cat_shade.py` | Parametric 3D model of concept 1C: builds, checks and exports both parts |
-| `cad/out/` | Print files: `cat_shade_body`, `cat_shade_head` and `cat_shade_adapter` (.stl and .3mf), `pattern.svg` |
-| `cad/render_lit.py` | Realistic lit renders (Blender Cycles) of the cat on the lamp base |
-| `cad/thermal.py` | Heat check (PLA/PETG, LED/CFL): writes `cad/out/thermal_report.md` |
-| `cad/heatmap.py` | Colours the model by temperature for heat-map renders |
-| `cad/renders/` | Review renders (`*.png`) and lit renders (`lit_*.png`) of the current model |
+| `v2 lithophane/cad/lithophane_shade.py` | v2 model: cylinder, spider, adapter. Builds, checks (overhang, assembly, clearances) and exports |
+| `v2 lithophane/cad/calibration_strip.py` | Curved test strip with 11 thickness steps (0.4–2.4 mm) for the owner's printer and filament |
+| `v2 lithophane/cad/drawings.py` | Dimensioned 2D drawings (true sections from the model) |
+| `v2 lithophane/cad/render_views.mjs` | Shaded 3D review views (three.js in headless Chromium) |
+| `v2 lithophane/cad/out/` | v2 print files (.stl and .3mf, in print orientation); `assembly/` holds parts in lamp position |
+| `v2 lithophane/cad/renders/` | v2 review images |
+| `v1 cat shaped/cad/` | v1 model (`cat_shade.py`), heat check (`thermal.py`, `heatmap.py`), lit renders (`render_lit.py`), `out/`, `renders/` |
+| `v1 cat shaped/tools/`, `v1 cat shaped/sketches/` | v1 concept sketches and the code that made them |
 | `.agents/` | Shared agent kit (git submodule, refaqt/refaqt-agents) |
-| `docs/` | Log, decisions, mistakes |
+| `docs/` | Log, decisions, mistakes (for both versions) |
 
 ## Start points
 
-- Change the design: edit the parameters and outline profiles at the top of `cad/cat_shade.py`,
-  then run `python3 cad/cat_shade.py` (about 5 minutes). It prints the checks for both parts.
-- Needs Python with numpy, shapely, scipy, manifold3d and trimesh (plus networkx and lxml for .3mf).
-- Lit renders: `pip install bpy` (Blender 5.3 as a Python module), then `python3 cad/render_lit.py` (a few minutes per image).
+- v2: run `python3 "v2 lithophane/cad/lithophane_shade.py"` (about 10 seconds), then
+  `python3 "v2 lithophane/cad/calibration_strip.py"` and `python3 "v2 lithophane/cad/drawings.py"`.
+  Parameters are at the top of `lithophane_shade.py`. The wall thickness comes from `wall_thickness(theta, z)`:
+  Step 3 replaces it with the picture's height map.
+- v2 renders: `npm install three@0.160.0` in a scratch folder, then
+  `THREE_DIR=<that folder>/node_modules/three node "v2 lithophane/cad/render_views.mjs"`.
+- v1: run the scripts from inside `v1 cat shaped/` (for example `python3 cad/cat_shade.py`, about 5 minutes).
+- Python needs numpy, shapely, scipy, manifold3d and trimesh (plus networkx and lxml for .3mf, matplotlib for
+  the drawings). Lit renders (v1): `pip install bpy` (Blender 5.3 as a Python module).
+- Folder names contain a space: quote paths in shell commands.
